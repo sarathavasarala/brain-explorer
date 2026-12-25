@@ -14,7 +14,27 @@ export default [
       { id: 'thalamus-relay', title: 'A relay in the thalamus', focus: ['thalamus'], route: [['eye', 'thalamus']], text: 'Most retinal signals headed for vision relay in the {{thalamus}}, in a cluster called the lateral geniculate [[nucleus]]. It preserves the map of the visual field while attention and feedback from the cortex change the strength of the signal. Fibres then fan back to the {{visual-cortex}}.' },
       { id: 'visual-cortex-features', title: 'Edges and lines in the visual cortex', focus: ['visual-cortex'], route: [['thalamus', 'visual-cortex']], view: 'left-back', text: 'In the {{visual-cortex}}, cells fire for short edges, angles, colours and motion. Together they tile the whole view like puzzle pieces. This is seeing without yet knowing: lines and movement, but no names.' },
       { id: 'dorsal-where-stream', title: 'The "where" stream', focus: ['posterior-parietal'], route: [['visual-cortex', 'posterior-parietal']], view: 'left-back', text: 'Signals project upward along the dorsal stream toward the {{posterior-parietal}}. This pathway maps where things sit and how to reach them, guiding your hand toward a mug without needing to consciously name the object.' },
-      { id: 'ventral-what-stream', title: 'The "what" stream', focus: ['temporal-lobe'], route: [['visual-cortex', 'temporal-lobe']], text: 'Visual processing also flows toward the {{temporal-lobe}}, where patterns are matched with learned objects and faces. Damage in this network can spare basic sight while disrupting recognition. The "what" and "where" streams are useful labels, but they exchange information rather than working as separate pipes.' },
+      {
+        id: 'ventral-what-stream',
+        title: 'The "what" stream',
+        focus: ['temporal-lobe'],
+        route: [['visual-cortex', 'temporal-lobe']],
+        text: 'Visual processing also flows toward the {{temporal-lobe}}, where patterns are matched with learned objects and faces. Damage in this network can spare basic sight while disrupting recognition. The "what" and "where" streams are useful labels, but they exchange information rather than working as separate pipes.',
+        check: {
+          ask: 'Someone can still reach accurately for a coffee mug, yet cannot recognize or name what the object is. Which visual pathway is most likely disrupted?',
+          choices: [
+            'The ventral "what" stream toward the temporal lobe',
+            'The dorsal "where" stream toward the posterior parietal cortex',
+            'The initial light receptors in the retina',
+          ],
+          answer: 0,
+          feedback: [
+            'Right. The ventral stream flows toward the temporal lobe to match visual patterns with learned objects, and although the "what" and "where" streams interact rather than acting as isolated pipes, damage here can spare reaching while disrupting recognition.',
+            'Not quite. The dorsal "where" stream guides reaching and location, which is still working here; while the two streams exchange information rather than acting as isolated pipes, naming the object depends on the ventral temporal-lobe network.',
+            'If basic sight at the retina failed, reaching accurately for the mug would also break down. Although the "what" and "where" streams interact rather than working as isolated pipes, object recognition specifically relies on the ventral stream toward the temporal lobe.',
+          ],
+        },
+      },
     ],
   },
   {
@@ -26,7 +46,29 @@ export default [
     steps: [
       { id: 'molecules-in-nose', title: 'Molecules land in the nose', focus: ['nose'], route: [], view: 'left-front', text: 'Airborne molecules drift into the nasal passage with every breath. They dissolve in the nasal mucus and bind to olfactory receptors on millions of sensory neurons lining the upper nasal cavity.' },
       { id: 'olfactory-bulb-sorting', title: 'Sorting in the olfactory bulb', focus: ['olfactory-bulb'], route: [['nose', 'olfactory-bulb']], view: 'left-below', text: 'Nerve fibres pass upward through microscopic pores in the skull base into the {{olfactory-bulb}}. Here, thousands of sensory inputs converge into spherical glomeruli, transforming a blend of chemical signals into an organized odor map.' },
-      { id: 'limbic-memory-route', title: 'Connecting to emotional and memory networks', focus: ['amygdala', 'hippocampus'], route: [['olfactory-bulb', 'amygdala'], ['amygdala', 'hippocampus']], view: 'medial', slice: true, text: 'Without an initial stop at the {{thalamus}}, output fibres fan out to primary olfactory cortex and parts of the {{amygdala}}. From these entry points, signals reach the {{hippocampus}} through adjacent cortical gateways. This close connectivity helps explain why a fleeting scent can evoke vivid feelings and childhood memories before you have consciously named the smell.' },
+      {
+        id: 'limbic-memory-route',
+        title: 'Connecting to emotional and memory networks',
+        focus: ['amygdala', 'hippocampus'],
+        route: [['olfactory-bulb', 'amygdala'], ['amygdala', 'hippocampus']],
+        view: 'medial',
+        slice: true,
+        text: 'Without an initial stop at the {{thalamus}}, output fibres fan out to primary olfactory cortex and parts of the {{amygdala}}. From these entry points, signals reach the {{hippocampus}} through adjacent cortical gateways. This close connectivity helps explain why a fleeting scent can evoke vivid feelings and childhood memories before you have consciously named the smell.',
+        check: {
+          ask: 'Why can a sudden scent trigger strong feelings and memories before you even name what you are smelling?',
+          choices: [
+            'Smell signals wait in the thalamus until conscious naming finishes',
+            'Odor molecules travel directly through the bloodstream to the hippocampus',
+            'Olfactory fibres reach primary cortex, the amygdala, and hippocampal gateways without an initial thalamic stop',
+          ],
+          answer: 2,
+          feedback: [
+            'Actually, smell is anatomically unusual because it skips an initial relay in the thalamus on its way to primary olfactory cortex.',
+            'Molecules bind to receptors in the nose, not the blood; nerve fibres from the olfactory bulb connect to primary olfactory cortex and emotion and memory circuits.',
+            'Correct. Unlike other senses, smell reaches primary olfactory cortex and parts of the amygdala (and via adjacent gateways, the hippocampus) without an initial stop at the thalamus.',
+          ],
+        },
+      },
       { id: 'flavor-and-recognition', title: 'Flavor and recognition', focus: ['insula', 'prefrontal-cortex', 'thalamus'], route: [['olfactory-bulb', 'insula'], ['olfactory-bulb', 'prefrontal-cortex']], view: 'left-front', slice: false, text: 'From primary olfactory areas, signals project to the {{insula}} to blend with taste into flavor. Downstream projections also engage the mediodorsal {{thalamus}} and orbitofrontal circuits in the {{prefrontal-cortex}}, allowing you to identify the scent, assess its value, and decide whether to eat or pull away.' },
     ],
   },
@@ -39,11 +81,52 @@ export default [
     steps: [
       { id: 'goal-formation', title: 'A goal forms', focus: ['prefrontal-cortex'], route: [], view: 'left-front', text: 'It starts in the {{prefrontal-cortex}} with a goal, like "grab that mug". The goal stays active while distractions pass. This holding is what lets a plan survive the seconds before moving.' },
       { id: 'action-selection', title: 'Choosing the action', focus: ['striatum', 'globus-pallidus'], route: [['prefrontal-cortex', 'striatum'], ['striatum', 'globus-pallidus']], text: 'The goal goes to the {{striatum}}, which helps weigh potential actions. Striatal projections connect with the {{globus-pallidus}}, whose inhibitory output tonically reins in unwanted movement. Selecting an action reduces this inhibition for the chosen movement.' },
-      { id: 'basal-ganglia-gate', title: 'Adjusting the gate', focus: ['thalamus'], route: [['globus-pallidus', 'thalamus'], ['substantia-nigra', 'striatum']], text: 'Changes in {{globus-pallidus}} output alter the inhibition reaching the {{thalamus}}, which feeds activity back to motor areas. [[Dopamine]] from the {{substantia-nigra}} tunes how striatal pathways respond and learn. The familiar brake metaphor captures part of this loop, but real movement uses several interacting pathways.' },
+      {
+        id: 'basal-ganglia-gate',
+        title: 'Adjusting the gate',
+        focus: ['thalamus'],
+        route: [['globus-pallidus', 'thalamus'], ['substantia-nigra', 'striatum']],
+        text: 'Changes in {{globus-pallidus}} output alter the inhibition reaching the {{thalamus}}, which feeds activity back to motor areas. [[Dopamine]] from the {{substantia-nigra}} tunes how striatal pathways respond and learn. The familiar brake metaphor captures part of this loop, but real movement uses several interacting pathways.',
+        check: {
+          ask: 'How does the globus pallidus normally regulate movement through the thalamus?',
+          choices: [
+            'It stays completely silent at rest and fires an excitatory push to start any reach',
+            'At rest it tonically inhibits unwanted movement, and selecting an action reduces that inhibition for the chosen movement',
+            'It sends commands straight down the spinal cord, bypassing the thalamus and motor areas',
+          ],
+          answer: 1,
+          feedback: [
+            'Not quite. At rest the globus pallidus actively applies inhibitory output to rein in unwanted movement rather than sitting silent.',
+            'Exactly. Its steady inhibitory output acts like a brake on unwanted movement, and changing that output lets selected signals pass back through the thalamus to motor areas (alongside several interacting pathways).',
+            'The globus pallidus does not bypass the brain; changes in its inhibitory output tune what the thalamus feeds back to motor areas.',
+          ],
+        },
+      },
       { id: 'cortex-commands', title: 'Commands leave the cortex', focus: ['motor-cortex'], route: [['thalamus', 'motor-cortex']], text: 'Populations in the {{motor-cortex}} contribute to the direction, force and timing of the reach. Large [[pyramidal cell|pyramidal cells]] send descending signals, which brainstem and spinal circuits combine with other inputs before muscles contract.' },
       { id: 'brainstem-descent', title: 'Down the brainstem', focus: ['midbrain', 'pons', 'medulla'], route: [['motor-cortex', 'midbrain'], ['midbrain', 'medulla']], view: 'left', text: 'Motor commands travel down through the {{midbrain}}, past the {{pons}} (which sends a copy to the {{cerebellum}}) and through the {{medulla}}. Most fibres cross sides in the medullary pyramids, so the left motor cortex guides the right hand.' },
       { id: 'spinal-muscle-output', title: 'Out to the muscles', focus: ['spinal-cord', 'hand'], route: [['medulla', 'spinal-cord'], ['spinal-cord', 'hand']], view: 'left', text: 'In the {{spinal-cord}}, descending signals synapse onto motor [[neuron|neurons]] that release acetylcholine to contract skeletal muscle fibres. Fingers close around the mug. Touch signals begin the return trip up to the {{somatosensory-cortex}} to confirm the grip.' },
-      { id: 'cerebellar-correction', title: 'The cerebellum corrects', focus: ['cerebellum'], route: [['motor-cortex', 'pons'], ['pons', 'cerebellum'], ['cerebellum', 'thalamus'], ['thalamus', 'motor-cortex']], view: 'left-back', text: 'While the hand moves, a copy sent via the {{pons}} reaches the {{cerebellum}}. It compares plan with feedback from muscles and eyes, then sends corrections up through the {{thalamus}} to the {{motor-cortex}}. The reach lands smooth instead of jerky.' },
+      {
+        id: 'cerebellar-correction',
+        title: 'The cerebellum corrects',
+        focus: ['cerebellum'],
+        route: [['motor-cortex', 'pons'], ['pons', 'cerebellum'], ['cerebellum', 'thalamus'], ['thalamus', 'motor-cortex']],
+        view: 'left-back',
+        text: 'While the hand moves, a copy sent via the {{pons}} reaches the {{cerebellum}}. It compares plan with feedback from muscles and eyes, then sends corrections up through the {{thalamus}} to the {{motor-cortex}}. The reach lands smooth instead of jerky.',
+        check: {
+          ask: 'What is the cerebellum doing while your hand is already moving toward the mug?',
+          choices: [
+            'Comparing a copy of the motor plan against feedback from muscles and eyes to send smooth corrections',
+            'Initiating the first goal to grab the mug before any cortical areas activate',
+            'Releasing acetylcholine directly onto skeletal muscle fibres in the fingers',
+          ],
+          answer: 0,
+          feedback: [
+            'Correct. Receiving a copy of the plan via the pons, the cerebellum compares it with sensory feedback from muscles and eyes and sends corrections through the thalamus back to the motor cortex.',
+            'Goal formation begins in cortical and basal-ganglia loops, not the cerebellum; the cerebellum fine-tunes the ongoing reach so it lands smoothly.',
+            'Motor neurons in the spinal cord release acetylcholine onto muscles. The cerebellum acts upstream, adjusting motor cortex commands via the thalamus.',
+          ],
+        },
+      },
     ],
   },
   {
@@ -54,7 +137,27 @@ export default [
     summary: 'An experience activates patterns across the [[cortex]], while the {{hippocampus}} helps bind their relationships. Emotion can alter what is remembered, and later replay helps reorganise the memory across hippocampal and cortical networks.',
     steps: [
       { id: 'cortical-experience', title: 'An experience in the cortex', focus: ['temporal-lobe', 'parietal-lobe'], route: [], text: 'Meeting a friend in a cafe wakes the {{temporal-lobe}} (faces, words) and the {{parietal-lobe}} (where you sat, the reach for the cup). At first the pieces live apart. Nothing yet ties them into one recallable event.' },
-      { id: 'hippocampal-binding', title: 'Bound together in the hippocampus', focus: ['hippocampus'], route: [['temporal-lobe', 'hippocampus'], ['parietal-lobe', 'hippocampus']], text: 'Both streams flow into the {{hippocampus}}. Its looped wiring binds who, what and where into one pattern, so later one cue can bring back the rest. This binding is why picturing the cafe can return the whole chat.' },
+      {
+        id: 'hippocampal-binding',
+        title: 'Bound together in the hippocampus',
+        focus: ['hippocampus'],
+        route: [['temporal-lobe', 'hippocampus'], ['parietal-lobe', 'hippocampus']],
+        text: 'Both streams flow into the {{hippocampus}}. Its looped wiring binds who, what and where into one pattern, so later one cue can bring back the rest. This binding is why picturing the cafe can return the whole chat.',
+        check: {
+          ask: 'How does the hippocampus help you recall a whole conversation just from picturing the cafe?',
+          choices: [
+            'It stores every visual and auditory detail permanently inside a single isolated cell',
+            'It deletes cortical patterns for faces and places so only one cue remains',
+            'Its looped wiring binds distributed who, what, and where patterns together so one cue can bring back the rest',
+          ],
+          answer: 2,
+          feedback: [
+            'Details of faces, words, and places are spread across cortical areas rather than locked in isolation inside one cell; the hippocampus links those distributed patterns.',
+            'Instead of erasing those patterns, the hippocampus preserves the connections among them so they can be reactivated together.',
+            'Right. By binding distributed temporal and parietal patterns for who, what, and where into one linked pattern, a single cue can reactivate the rest of the memory.',
+          ],
+        },
+      },
       { id: 'emotional-weight', title: 'Emotion adds weight', focus: ['amygdala'], route: [['amygdala', 'hippocampus']], text: 'If the meeting was emotionally charged, the {{amygdala}} boosts hippocampal consolidation through modulators like noradrenaline. This arousal can make central, salient features stick vividly, though peripheral details may be lost or distorted rather than saved like a photographic recording.' },
       { id: 'papez-loop', title: 'The extended memory network: the Papez loop', focus: ['mammillary-bodies', 'thalamus', 'cingulate-cortex'], route: [['hippocampus', 'mammillary-bodies'], ['mammillary-bodies', 'thalamus'], ['thalamus', 'cingulate-cortex'], ['cingulate-cortex', 'hippocampus']], view: 'medial', slice: true, text: 'Signals leave the {{hippocampus}} along the arching [[fornix]] to reach the {{mammillary-bodies}}. These nuclei relay into the anterior {{thalamus}} and onward to the {{cingulate-cortex}}, forming classical legs of the Papez circuit. Rather than acting as the sole storage depot, this subcortical-cortical loop forms part of an extended network vital for episodic memory. Damage here, as seen in Korsakoff syndrome, severely impairs forming new lasting memories.' },
       { id: 'systems-consolidation', title: 'Reorganised over time', focus: ['temporal-lobe', 'prefrontal-cortex'], route: [['hippocampus', 'temporal-lobe'], ['hippocampus', 'prefrontal-cortex']], text: 'During rest, sleep and recall, hippocampal and cortical activity can replay parts of an experience. Over time, many memories rely more on distributed cortical connections, although vivid episodic detail can continue to involve the {{hippocampus}}. Consolidation has no single fixed timetable.' },
@@ -71,7 +174,28 @@ export default [
       { id: 'early-warning', title: 'An early warning', focus: ['thalamus', 'amygdala'], route: [['eye', 'thalamus'], ['thalamus', 'amygdala']], text: 'Early sensory activity can influence the {{amygdala}} through thalamic and cortical routes before you have identified the object. Researchers still debate how much a direct thalamic route contributes to visual fear in humans.' },
       { id: 'body-reaction', title: 'The body reacts', focus: ['hypothalamus', 'midbrain'], route: [['amygdala', 'hypothalamus'], ['amygdala', 'midbrain']], text: 'Amygdala networks can recruit the {{hypothalamus}}, brainstem and midbrain systems that change heart rate, stress hormones, attention and movement. Several pathways work together when you freeze or step back.' },
       { id: 'cortical-detail', title: 'Detail changes the guess', focus: ['visual-cortex'], route: [['thalamus', 'visual-cortex'], ['visual-cortex', 'amygdala']], view: 'left-back', text: 'Visual processing resolves edges, colour and shape into bark with no snake head. That information reaches amygdala and memory networks through several cortical routes, updating the early guess without a fixed half-second delay.' },
-      { id: 'safety-reappraisal', title: '"It\'s just a stick"', focus: ['prefrontal-cortex'], route: [['prefrontal-cortex', 'amygdala']], view: 'left-front', text: 'The {{prefrontal-cortex}} evaluates the new evidence and dampens amygdala output by activating inhibitory [[interneuron|interneurons]]. As defensive autonomic signals ease, heart rate falls. You laugh, step past the harmless stick, and the {{amygdala}} updates its assessment of the setting.' },
+      {
+        id: 'safety-reappraisal',
+        title: '"It\'s just a stick"',
+        focus: ['prefrontal-cortex'],
+        route: [['prefrontal-cortex', 'amygdala']],
+        view: 'left-front',
+        text: 'The {{prefrontal-cortex}} evaluates the new evidence and dampens amygdala output by activating inhibitory [[interneuron|interneurons]]. As defensive autonomic signals ease, heart rate falls. You laugh, step past the harmless stick, and the {{amygdala}} updates its assessment of the setting.',
+        check: {
+          ask: 'Once visual details confirm the shape is only a stick, how does the prefrontal cortex calm the fear response?',
+          choices: [
+            'It shuts down visual cortex processing so you stop seeing the stick',
+            'It activates inhibitory interneurons to dampen amygdala output, easing defensive signals',
+            'It directly releases adrenaline to raise heart rate and override the startle',
+          ],
+          answer: 1,
+          feedback: [
+            'Visual processing stays online and supplies the evidence that it is just bark; the prefrontal cortex uses that evidence to regulate the amygdala.',
+            'Exactly. By recruiting inhibitory interneurons, the prefrontal cortex dampens amygdala output, allowing heart rate to drop and the amygdala to update its assessment.',
+            'Adrenaline and faster heart rate are part of the defensive reaction, whereas reappraisal eases autonomic signals so heart rate falls.',
+          ],
+        },
+      },
     ],
   },
   {
@@ -122,6 +246,20 @@ export default [
         focus: ['brocas-area'],
         route: [['wernickes-area', 'brocas-area', { flow: 'both' }]],
         text: 'Frontal language regions, including {{brocas-area}}, help shape a response and organize it for speech. They work in continuous two-way exchange with temporal and parietal regions as you choose words and prepare to say something like "Yes, with milk, please." This is an ongoing conversation between regions, not a message passed along a single wire.',
+        check: {
+          ask: 'Which description best captures how Wernicke\'s area and Broca\'s area cooperate when you understand a question and plan a reply?',
+          choices: [
+            'Wernicke\'s area finishes comprehension completely, then sends a sealed parcel down a one-way wire to Broca\'s area',
+            'Broca\'s area operates independently of temporal and parietal regions once a voice reaches the ear',
+            'Frontal, temporal, and parietal language regions stay in continuous two-way exchange within a wider network',
+          ],
+          answer: 2,
+          feedback: [
+            'That classic one-way assembly-line view is outdated; language areas communicate back and forth as words and replies take shape.',
+            'Preparing a reply depends on ongoing dialogue between frontal speech-planning areas and temporal and parietal meaning networks.',
+            'Correct. Rather than a one-way wire, regions including Wernicke\'s and Broca\'s areas engage in an ongoing two-way conversation across a broader language network.',
+          ],
+        },
       },
       {
         id: 'motor-vocalisation',
@@ -140,10 +278,53 @@ export default [
     summary: 'Pain is more than a simple reflex wire from tissue to awareness. It is an integrated experience shaped across multiple networks: one encodes physical location and intensity, another processes emotional unpleasantness, and descending pathways can dial the volume up or down.',
     steps: [
       { id: 'fingertip-prick', title: 'A prick on the fingertip', focus: ['hand'], route: [], view: 'left', text: 'Touching a sharp pin or hot pan activates pain-sensing nerve endings in the skin called nociceptors. Fast, lightly [[myelin|myelinated]] A-delta fibres convey an immediate sharp sensation, while slower unmyelinated C fibres convey a duller, lingering ache.' },
-      { id: 'spinal-gate', title: 'The spinal gate', focus: ['spinal-cord'], route: [['hand', 'spinal-cord']], view: 'left', text: 'Pain signals enter the dorsal horn of the {{spinal-cord}}. Here, local [[interneuron|interneurons]] act like a gatekeeper regulating incoming traffic. Rubbing your finger activates larger touch fibres that stimulate inhibitory interneurons, helping quiet the pain signals before they climb higher.' },
+      {
+        id: 'spinal-gate',
+        title: 'The spinal gate',
+        focus: ['spinal-cord'],
+        route: [['hand', 'spinal-cord']],
+        view: 'left',
+        text: 'Pain signals enter the dorsal horn of the {{spinal-cord}}. Here, local [[interneuron|interneurons]] act like a gatekeeper regulating incoming traffic. Rubbing your finger activates larger touch fibres that stimulate inhibitory interneurons, helping quiet the pain signals before they climb higher.',
+        check: {
+          ask: 'Why can rubbing a bumped or pricked finger dull the sharp pain?',
+          choices: [
+            'Larger touch fibres stimulate inhibitory interneurons in the spinal dorsal horn, quieting incoming pain traffic',
+            'Rubbing pushes pain-sensing nociceptors out of the skin so no signals form',
+            'Touch signals travel to the fingertip to block the thalamus from receiving any sensory input',
+          ],
+          answer: 0,
+          feedback: [
+            'Right. In the dorsal horn of the spinal cord, larger touch fibres excite local inhibitory interneurons that gate down pain signals before they ascend.',
+            'Nociceptors still detect tissue contact; the quieting happens in the spinal cord dorsal horn, where touch input modulates the local gate.',
+            'The gating mechanism described here happens locally via interneurons in the spinal cord dorsal horn, not by blocking the thalamus from the fingertip.',
+          ],
+        },
+      },
       { id: 'thalamic-pain-relay', title: 'Relayed through the thalamus', focus: ['thalamus'], route: [['spinal-cord', 'thalamus']], view: 'medial', slice: true, text: 'Ascending signals climb the spinothalamic tract into the {{thalamus}}. Rather than acting as a passive relay, thalamic nuclei shape the message and distribute it into parallel cortical networks that handle sensory detail and emotional relevance.' },
       { id: 'somatosensory-localisation', title: 'Locating and assessing the injury', focus: ['somatosensory-cortex'], route: [['thalamus', 'somatosensory-cortex']], view: 'left', slice: false, text: 'Signals reaching the {{somatosensory-cortex}} map the exact physical location, intensity, and type of injury, telling you precisely where on your fingertip the sharp contact occurred. This provides the sensory map that lets you pinpoint the prick.' },
-      { id: 'affective-sting', title: 'The affective unpleasantness', focus: ['insula', 'cingulate-cortex'], route: [['thalamus', 'insula'], ['thalamus', 'cingulate-cortex']], view: 'left-front', slice: true, text: 'Parallel projections engage the {{insula}} and {{cingulate-cortex}}. The insula registers how the body\'s internal state has been disrupted, while the cingulate cortex generates the unpleasant emotional sting and motivational urge to pull away. These regions interact closely with sensory areas rather than acting as isolated suffering centers.' },
+      {
+        id: 'affective-sting',
+        title: 'The affective unpleasantness',
+        focus: ['insula', 'cingulate-cortex'],
+        route: [['thalamus', 'insula'], ['thalamus', 'cingulate-cortex']],
+        view: 'left-front',
+        slice: true,
+        text: 'Parallel projections engage the {{insula}} and {{cingulate-cortex}}. The insula registers how the body\'s internal state has been disrupted, while the cingulate cortex generates the unpleasant emotional sting and motivational urge to pull away. These regions interact closely with sensory areas rather than acting as isolated suffering centers.',
+        check: {
+          ask: 'How does the role of the insula and cingulate cortex differ from the somatosensory cortex during pain?',
+          choices: [
+            'The insula and cingulate cortex pinpoint the exact millimeter on the skin, while somatosensory cortex creates the urge to pull away',
+            'Somatosensory cortex maps physical location and intensity, while the insula and cingulate cortex register body disruption, emotional sting, and the urge to pull away',
+            'The insula and cingulate cortex act as isolated suffering centers completely cut off from sensory areas',
+          ],
+          answer: 1,
+          feedback: [
+            'It is the other way around: somatosensory cortex handles the physical map of location and intensity, whereas the insula and cingulate cortex process internal disruption and affective sting.',
+            'Correct. Sensory mapping and affective unpleasantness are handled by interacting networks: somatosensory cortex locates and measures the prick, while the insula and cingulate cortex generate the bodily disruption, emotional sting, and urge to withdraw.',
+            'Rather than working as isolated suffering centers, the insula and cingulate cortex interact closely with sensory areas as part of an integrated experience.',
+          ],
+        },
+      },
       { id: 'descending-modulation', title: 'Tuning the incoming signals', focus: ['midbrain', 'raphe-nuclei', 'spinal-cord'], route: [['midbrain', 'raphe-nuclei'], ['raphe-nuclei', 'spinal-cord']], view: 'left-back', slice: false, text: 'The brain can actively tune incoming pain signals. Descending circuits from the {{prefrontal-cortex}}, {{midbrain}} periaqueductal gray, and {{raphe-nuclei}} project back down to the {{spinal-cord}}. Through messengers including [[serotonin]] and endorphins, these pathways can dampen or facilitate pain signals depending on physiological state and context.' },
     ],
   },
@@ -193,6 +374,20 @@ export default [
         route: [['vta', 'nucleus-accumbens']],
         view: 'left',
         text: 'You reach the table and take a bite. The pastry is just as sweet, but it is no longer a surprise. In this classic reward-learning paradigm, recorded dopamine neurons show little extra phasic burst because the outcome was already predicted. That does not mean dopamine stops operating altogether or that you stop enjoying the food; rather, the prediction error signal itself remains close to baseline.',
+        check: {
+          ask: 'When you finally bite into the pastry you already smelled and expected, what happens in recorded VTA dopamine neurons?',
+          choices: [
+            'They fire an even larger burst because tasting sugar always causes a surprise signal',
+            'They shut down completely because enjoying an expected pastry is impossible without a burst',
+            'They show little extra phasic burst above baseline because the pastry was already predicted, even though you still enjoy it',
+          ],
+          answer: 2,
+          feedback: [
+            'A large phasic burst tracks a positive prediction error, when an outcome is better than expected. Because the cue already predicted the pastry, there is no surprise.',
+            'Immediate enjoyment relies on separate opioid and sensory networks, and dopamine does not stop operating altogether; only the prediction error burst stays near baseline.',
+            'Exactly. Since the outcome matches what was already predicted, recorded dopamine neurons show little extra phasic burst above baseline, while enjoyment of the food continues.',
+          ],
+        },
       },
       {
         id: 'action-and-drive',
@@ -216,6 +411,20 @@ export default [
         view: 'medial',
         slice: true,
         text: 'What if you smell the pastry, reach the corner, and the table is gone? An expected outcome failed to arrive, producing a negative [[reward prediction error]]. Signals via the basal ganglia and lateral {{habenula}} recruit brake interneurons that temporarily suppress {{vta}} dopamine firing below baseline. This pause in firing acts as a learning signal to adjust expectations, rather than being the feeling of disappointment itself.',
+        check: {
+          ask: 'You smell the pastry, turn the corner, and find the table gone. How does the brain encode this missing expected reward?',
+          choices: [
+            'The lateral habenula recruits brake interneurons that briefly suppress VTA dopamine firing below baseline to update expectations',
+            'The VTA fires a strong burst above baseline to compensate for the missing pastry',
+            'The pause in VTA firing directly creates the conscious emotion of sadness without changing expectations',
+          ],
+          answer: 0,
+          feedback: [
+            'Correct. Signals via the basal ganglia and lateral habenula engage brake interneurons that temporarily pause VTA dopamine firing below baseline, sending a negative prediction error signal to revise expectations.',
+            'A burst above baseline signals an unexpectedly good outcome. When an expected reward is missing, VTA dopamine firing drops below baseline instead.',
+            'The pause in firing acts as a learning signal to adjust expectations, rather than being the feeling of disappointment itself.',
+          ],
+        },
       },
       {
         id: 'automatic-habit',

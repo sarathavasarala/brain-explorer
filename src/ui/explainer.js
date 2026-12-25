@@ -243,7 +243,7 @@ export function renderPathwayMobile(p, step, playing) {
         ${p.steps.map((_, i) => `<span class="${i < step ? 'is-done' : i === step ? 'is-on' : ''}"></span>`).join('')}
       </div>
       <div class="mobile-tour-header">
-        <a class="mobile-tour-back" href="#/pathways">${icon('prev', 14)}<span>Pathways</span></a>
+        <a class="mobile-tour-back" href="${p.category === 'labs' ? '#/labs' : '#/pathways'}">${icon('prev', 14)}<span>${p.category === 'labs' ? 'Labs' : 'Pathways'}</span></a>
         <span class="mobile-tour-step-tag">Step ${step + 1} of ${p.steps.length}</span>
       </div>
     </header>
@@ -252,7 +252,7 @@ export function renderPathwayMobile(p, step, playing) {
       <h2 class="mobile-story-title">${esc(st.title)}</h2>
       <div class="mobile-story-body">
         ${st.text ? paragraphs(st.text) : ''}
-        ${renderCheck(st.check, step, p.id, last)}
+        ${renderCheck(st.check, step, p.id, last, { isLab: p.category === 'labs' })}
       </div>
       <div class="chips">
         ${(st.focus || []).map((id) => byId.has(id)
@@ -289,7 +289,7 @@ export function renderLabCard(p, step) {
   return `<article class="ex ex-lab-card" style="--accent:${accent}">
     <header class="lab-card-header">
       <div class="lab-card-topbar">
-        <a class="back lab-back" href="#/pathways">${icon('prev', 14)}<span>All labs</span></a>
+        <a class="back lab-back" href="#/labs">${icon('prev', 14)}<span>All labs</span></a>
         <div class="lab-step-indicator">
           <span class="lab-step-num">Step ${step + 1} of ${total}</span>
           <div class="lab-nav-arrows">
@@ -317,7 +317,7 @@ export function renderLabCard(p, step) {
       <div class="lab-step-prose">
         ${st.text ? paragraphs(st.text) : ''}
       </div>
-      ${renderCheck(st.check, step, p.id, last)}
+      ${renderCheck(st.check, step, p.id, last, { isLab: p.category === 'labs' })}
     </div>
 
     <footer class="lab-card-footer">
@@ -365,7 +365,7 @@ export function renderPathway(p, step, playing, { isMobile = false } = {}) {
           </button>
           ${i === step ? `<div class="step-body">
             ${s.text ? paragraphs(s.text) : todo(`src/content/pathways/index.js → ${p.id}.steps[${i}].text`)}
-            ${renderCheck(s.check, i, p.id, i === p.steps.length - 1)}
+            ${renderCheck(s.check, i, p.id, i === p.steps.length - 1, { isLab })}
             <div class="chips">${(s.focus || []).map((id) => byId.has(id) ? `<a class="chip" href="#/s/${id}" style="--c:${colorOf(id)}"><i></i>${esc(nameOf(id))}</a>` : `<span class="chip" style="--c:${colorOf(id)}"><i></i>${esc(nameOf(id))}</span>`).join('')}</div>
             ${renderEvidence(p, i)}
           </div>` : ''}
@@ -380,6 +380,18 @@ export function renderHome({ canAsk = true } = {}) {
   const featuredPathways = ['seeing', 'moving', 'pain', 'fear', 'hearing-speech']
     .map((id) => pathways.find((p) => p.id === id))
     .filter(Boolean);
+  const tourCount = pathways.filter((p) => p.category !== 'labs').length;
+  const labCount = pathways.filter((p) => p.category === 'labs').length;
+  const featuredLabs = [
+    ['action-potential', 'Action Potential'],
+    ['learning-from-surprise', 'Dopamine & surprise'],
+    ['synaptic-integration', 'Synaptic Integration'],
+  ]
+    .map(([id, label]) => {
+      const lab = pathways.find((p) => p.id === id);
+      return lab ? { lab, label } : null;
+    })
+    .filter(Boolean);
   return `<article class="ex ex-home" style="--accent:#c77dff">
     <h1 class="ex-title">A map of the brain</h1>
     <p class="tagline">Pick a part to explore, or select something glowing in the model.</p>
@@ -393,7 +405,9 @@ export function renderHome({ canAsk = true } = {}) {
     <h2 class="home-h">Explore key brain regions</h2>
     <div class="chips">${starts.map((id) => { const s = byId.get(id); return `<a class="chip" href="#/s/${id}" style="--c:${s.color}"><i></i>${esc(s.name)}</a>`; }).join('')}</div>
     <h2 class="home-h">Follow a guided pathway</h2>
-    <div class="chips">${featuredPathways.map((p) => `<a class="chip chip-path" href="#/p/${p.id}">${icon('pathway', 14)}${esc(p.name)}</a>`).join('')}<a class="chip chip-path" href="#/pathways">See all ${pathways.length} pathways</a></div>
+    <div class="chips">${featuredPathways.map((p) => `<a class="chip chip-path" href="#/p/${p.id}">${icon('pathway', 14)}${esc(p.name)}</a>`).join('')}<a class="chip chip-path" href="#/pathways">See all ${tourCount} pathways</a></div>
+    <h2 class="home-h">Try an interactive lab</h2>
+    <div class="chips">${featuredLabs.map(({ lab, label }) => `<a class="chip chip-lab" href="#/p/${lab.id}">${icon('lab', 14)}${esc(label)}</a>`).join('')}<a class="chip chip-lab" href="#/labs">See all ${labCount} interactive labs</a></div>
     ${canAsk ? `<h2 class="home-h">Or ask a question</h2>
     <div class="chips"><a class="chip chip-path" href="#/ask">What happens in the brain when…</a></div>` : ''}
     <p class="controls-hint">Drag to rotate · scroll to zoom · right-drag to pan · <kbd>↑</kbd><kbd>↓</kbd> move through parts · <kbd>←</kbd><kbd>→</kbd> change level</p>

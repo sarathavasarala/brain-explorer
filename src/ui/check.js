@@ -1,13 +1,15 @@
 import { esc } from './format.js';
 
-export function renderCheck(check, stepIndex, pathwayId = '', isLastStep = false) {
+export function renderCheck(check, stepIndex, pathwayId = '', isLastStep = false, { isLab = false } = {}) {
   if (!check || !check.ask || !Array.isArray(check.choices)) return '';
 
   const feedbackJson = esc(JSON.stringify(check.feedback || []));
-  const nextHash = isLastStep ? '#/pathways' : `#/p/${pathwayId}/${stepIndex + 1}`;
+  const nextHash = isLastStep ? (isLab ? '#/labs' : '#/pathways') : `#/p/${pathwayId}/${stepIndex + 1}`;
+  const nextLabel = isLastStep ? (isLab ? 'Back to labs' : 'All pathways') : 'Next step';
 
   return `
     <div class="check-card" data-check-answer="${check.answer}" data-feedback="${feedbackJson}">
+      <div class="check-eyebrow">Quick check</div>
       <p class="check-ask">${esc(check.ask)}</p>
       <div class="check-choices">
         ${check.choices.map((choice, i) => `
@@ -16,10 +18,13 @@ export function renderCheck(check, stepIndex, pathwayId = '', isLastStep = false
           </button>
         `).join('')}
       </div>
-      <div class="check-feedback" hidden></div>
+      <div class="check-feedback" role="status" aria-live="polite" hidden></div>
       <div class="check-footer">
-        <a href="${nextHash}" class="check-next" data-act="next" hidden>Next step</a>
-        <button type="button" class="check-skip" data-act="next">Skip</button>
+        <a href="${nextHash}" class="check-next" hidden>${nextLabel}</a>
+        <div class="check-footer-actions">
+          <button type="button" class="check-reveal" data-check-reveal hidden>Reveal answer</button>
+          ${!isLastStep ? '<button type="button" class="check-skip" data-act="next">Skip</button>' : ''}
+        </div>
       </div>
     </div>
   `;

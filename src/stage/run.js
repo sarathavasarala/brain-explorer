@@ -14,7 +14,8 @@ export function createRunner({ scene, stageEl, dockEl }) {
 
   function syncFrameOffset() {
     if (!scene) return;
-    if (isDockVisible && currentLayout === 'dock') {
+    const isMobile = typeof window !== 'undefined' && window.innerWidth <= 900;
+    if (isDockVisible && currentLayout === 'dock' && !isMobile) {
       const h = dock.getHeight();
       scene.setFrameOffset(Math.round(h / 2 + 12));
     } else {
@@ -75,7 +76,7 @@ export function createRunner({ scene, stageEl, dockEl }) {
       if (layout === 'focus') stageEl.classList.add('is-focus');
     }
 
-    if (layout === 'brain' || !step.surface || (typeof window !== 'undefined' && window.innerWidth <= 900)) {
+    if (layout === 'brain' || !step.surface) {
       dock.hide();
       isDockVisible = false;
       currentLayout = 'brain';

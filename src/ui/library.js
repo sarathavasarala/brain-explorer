@@ -4,12 +4,26 @@ import { fmt, esc } from './format.js';
 
 const firstColor = (p) => byId.get(p.steps[0]?.focus?.[0])?.color || '#c77dff';
 
+export function libraryHeaderCopy(filter) {
+  if (filter === 'labs') {
+    return {
+      title: 'Interactive Labs',
+      sub: 'Hands-on cellular experiments with live circuit simulations, voltage clamps, and molecular controls.',
+    };
+  }
+  return {
+    title: 'Pathways & Labs',
+    sub: 'Short stories that light up the brain one step at a time, paired with interactive cellular experiments.',
+  };
+}
+
 export function renderLibraryShell(activeFilter = 'all') {
+  const { title, sub } = libraryHeaderCopy(activeFilter);
   return `<div class="lib">
     <header class="lib-head">
       <div>
-        <h1 class="lib-title">Pathways &amp; Labs</h1>
-        <p class="lib-sub">Short stories that light up the brain one step at a time, paired with interactive cellular experiments.</p>
+        <h1 id="lib-title" class="lib-title">${esc(title)}</h1>
+        <p id="lib-sub" class="lib-sub">${esc(sub)}</p>
       </div>
       <nav class="modes" role="tablist" aria-label="Filter pathways and labs">
         <button type="button" class="${activeFilter === 'all' ? 'is-on' : ''}" data-filter="all">All</button>

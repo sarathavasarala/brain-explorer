@@ -4,7 +4,7 @@ import { playStep, chemLensConfig } from './scene/player.js';
 import { renderSidebar } from './ui/sidebar.js';
 import { renderStructure, renderPathway, renderHome } from './ui/explainer.js';
 import { renderAsk, renderChat, scriptToPathwayJs } from './ui/ask.js';
-import { renderLibraryShell, renderLibraryBody } from './ui/library.js';
+import { renderLibraryShell, renderLibraryBody, libraryHeaderCopy } from './ui/library.js';
 import { renderChemHome, renderChem } from './ui/chem.js';
 import { renderCellHome, renderCell } from './ui/cell.js';
 import { setStepperStage, getStepperStage, setDrugMode, toggleStepperPlay, stopStepperPlay, renderSynapseStepper, stageForDrug, setHighlightedReceptor, getHighlightedReceptor } from './ui/synapse-stepper.js';
@@ -164,6 +164,7 @@ function parseHash() {
     return { type: 'p', id, step: Math.min(Math.max(parseInt(extra, 10) || 0, 0), p.steps.length - 1) };
   }
   if (type === 'pathways') return { type: 'library' };
+  if (type === 'labs') return { type: 'labs' };
   if (type === 'ask') {
     let q = '';
     try { q = normalise(decodeURIComponent(id || '')); } catch { q = ''; }
@@ -184,22 +185,27 @@ function parseHash() {
   return { type: 'home' };
 }
 
-const MODE = { home: 'parts', s: 'parts', chemhome: 'parts', chem: 'parts', cellhome: 'parts', cell: 'parts', library: 'library', p: 'tour', ask: 'ask' };
+const MODE = { home: 'parts', s: 'parts', chemhome: 'parts', chem: 'parts', cellhome: 'parts', cell: 'parts', library: 'library', labs: 'library', p: 'tour', ask: 'ask' };
 const NAV = { parts: 'parts', library: 'pathways', tour: 'pathways', ask: 'ask' };
 
-function setMode(type) {
-  const mode = MODE[type] || 'parts';
+function setMode(route) {
+  const mode = MODE[route.type] || 'parts';
   appEl.classList.remove('mode-parts', 'mode-library', 'mode-tour', 'mode-ask');
   appEl.classList.add(`mode-${mode}`);
+  const navTarget = route.type === 'labs'
+    ? 'labs'
+    : (route.type === 'p' && pathways.find((q) => q.id === route.id)?.category === 'labs')
+      ? 'labs'
+      : NAV[mode];
   document.querySelectorAll('[data-mode]').forEach((a) => {
-    const on = a.dataset.mode === NAV[mode];
+    const on = a.dataset.mode === navTarget;
     a.classList.toggle('is-on', on);
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   libraryEl.hidden = mode !== 'library';
 
-  const dict = (type === 'chemhome' || type === 'chem') ? 'chem'
-             : (type === 'cellhome' || type === 'cell') ? 'cell'
+  const dict = (route.type === 'chemhome' || route.type === 'chem') ? 'chem'
+             : (route.type === 'cellhome' || route.type === 'cell') ? 'cell'
              : 'parts';
   state.dict = dict;
   document.querySelectorAll('[data-dict]').forEach((a) => {
@@ -307,6 +313,19 @@ function syncSynapseStage() {
   });
 }
 
+function syncLibraryView(filter) {
+  const copy = libraryHeaderCopy(filter);
+  libraryEl.querySelectorAll('.modes button[data-filter]').forEach((b) => {
+    b.classList.toggle('is-on', b.dataset.filter === filter);
+  });
+  const titleEl = libraryEl.querySelector('#lib-title');
+  if (titleEl && copy?.title != null) titleEl.textContent = copy.title;
+  const subEl = libraryEl.querySelector('#lib-sub');
+  if (subEl && copy?.sub != null) subEl.textContent = copy.sub;
+  const bodyEl = libraryEl.querySelector('#lib-body');
+  if (bodyEl) bodyEl.innerHTML = renderLibraryBody(filter);
+}
+
 function apply() {
   const prev = state.route;
   const r = (state.route = parseHash());
@@ -319,7 +338,7 @@ function apply() {
     setHighlightedReceptor(null);
     syncSynapseStage();
   }
-  setMode(r.type);
+  setMode(r);
   setMobileSidebar(false);
   if (bottomSheet && prev.id !== r.id && bottomSheet.getState() === 'peek') {
     bottomSheet.snapTo('half');
@@ -573,22 +592,17 @@ function apply() {
     if (activeState && r.state !== prev.state) {
       explainerEl.querySelector('.breaks-section')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
     }
-  } else if (r.type === 'library') {
-    clearScene('library');
-    if (prev.type !== 'library') {
-      const f = state.libFilter || 'all';
-      libraryEl.querySelectorAll('.modes button[data-filter]').forEach((b) => {
-        b.classList.toggle('is-on', b.dataset.filter === f);
-      });
-      libraryEl.querySelector('#lib-body').innerHTML = renderLibraryBody(f);
-      libraryEl.scrollTop = 0;
+  } else if (r.type === 'library' || r.type === 'labs') {
+    clearScene(r.type);
+    if (r.type === 'labs') {
+      state.libFilter = 'labs';
+    } else if (r.type === 'library' && prev.type === 'labs' && state.libFilter === 'labs') {
+      state.libFilter = 'all';
     }
+    syncLibraryView(state.libFilter || 'all');
+    if (prev.type !== r.type) libraryEl.scrollTop = 0;
   } else if (r.type === 'p') {
     const p = pathways.find((q) => q.id === r.id);
-    if (p?.category === 'labs' && window.innerWidth <= 900) {
-      location.hash = '#/pathways';
-      return;
-    }
     playStep(scene, playerDeps, p, r.step);
     runner.run(p.steps[r.step], { key: `${p.id}:${r.step}` });
     const isMobile = window.innerWidth <= 900;
@@ -619,6 +633,7 @@ function apply() {
   else if (r.type === 'chemhome') viewTitle = 'Chemicals Dictionary';
   else if (r.type === 'cellhome') viewTitle = 'Cells Dictionary';
   else if (r.type === 'library') viewTitle = 'Pathways Library';
+  else if (r.type === 'labs') viewTitle = 'Interactive Labs';
   else if (r.type === 'ask') viewTitle = r.query ? `Ask: ${r.query}` : 'Ask Brain Explorer';
   else if (r.type === 's') viewTitle = byId.get(r.id)?.name || r.id;
   else if (r.type === 'chem') viewTitle = chemById.get(r.id)?.name || r.id;
@@ -793,11 +808,15 @@ libraryEl.addEventListener('click', (e) => {
   if (!btn) return;
   const filter = btn.dataset.filter || 'all';
   state.libFilter = filter;
-  libraryEl.querySelectorAll('.modes button[data-filter]').forEach((b) => {
-    b.classList.toggle('is-on', b.dataset.filter === filter);
-  });
-  const bodyEl = libraryEl.querySelector('#lib-body');
-  if (bodyEl) bodyEl.innerHTML = renderLibraryBody(filter);
+  if (filter === 'labs' && location.hash !== '#/labs') {
+    location.hash = '#/labs';
+    return;
+  }
+  if (filter !== 'labs' && location.hash === '#/labs') {
+    location.hash = '#/pathways';
+    return;
+  }
+  syncLibraryView(filter);
 });
 
 explainerEl.addEventListener('submit', (e) => {
@@ -1011,27 +1030,69 @@ explainerEl.addEventListener('click', (e) => {
 
   const checkChoice = e.target.closest('.check-choice');
   if (checkChoice) {
+    if (checkChoice.disabled) return;
     const card = checkChoice.closest('.check-card');
     if (card) {
       const choiceIdx = Number(checkChoice.dataset.choice);
       const ans = Number(card.dataset.checkAnswer);
       let feedback = [];
       try { feedback = JSON.parse(card.dataset.feedback || '[]'); } catch {}
+      const fbEl = card.querySelector('.check-feedback');
+      const nextEl = card.querySelector('.check-next');
+      const revealEl = card.querySelector('.check-reveal');
+      const skipEl = card.querySelector('.check-skip');
+      if (choiceIdx === ans) {
+        card.querySelectorAll('.check-choice').forEach((btn) => {
+          btn.disabled = true;
+        });
+        checkChoice.classList.add('is-chosen', 'is-correct');
+        if (fbEl) {
+          fbEl.textContent = feedback[choiceIdx] || 'Correct.';
+          fbEl.classList.add('is-correct');
+          fbEl.classList.remove('is-wrong');
+          fbEl.hidden = false;
+        }
+        if (nextEl) nextEl.hidden = false;
+        if (revealEl) revealEl.hidden = true;
+        if (skipEl) skipEl.hidden = true;
+      } else {
+        checkChoice.disabled = true;
+        checkChoice.classList.add('is-chosen', 'is-wrong');
+        if (fbEl) {
+          fbEl.textContent = feedback[choiceIdx] || 'Not quite. Try another option.';
+          fbEl.classList.add('is-wrong');
+          fbEl.classList.remove('is-correct');
+          fbEl.hidden = false;
+        }
+        if (revealEl) revealEl.hidden = false;
+      }
+    }
+    return;
+  }
+
+  const checkReveal = e.target.closest('[data-check-reveal]');
+  if (checkReveal) {
+    const card = checkReveal.closest('.check-card');
+    if (card) {
+      const ans = Number(card.dataset.checkAnswer);
+      let feedback = [];
+      try { feedback = JSON.parse(card.dataset.feedback || '[]'); } catch {}
       card.querySelectorAll('.check-choice').forEach((btn, i) => {
         btn.disabled = true;
-        if (i === choiceIdx) {
-          btn.classList.add('is-chosen');
-          if (i === ans) btn.classList.add('is-correct');
-          else btn.classList.add('is-wrong');
-        }
+        if (i === ans) btn.classList.add('is-correct', 'is-revealed');
       });
       const fbEl = card.querySelector('.check-feedback');
-      if (fbEl && feedback[choiceIdx]) {
-        fbEl.textContent = feedback[choiceIdx];
+      if (fbEl) {
+        fbEl.textContent = feedback[ans] || '';
+        fbEl.classList.add('is-correct');
+        fbEl.classList.remove('is-wrong');
         fbEl.hidden = false;
       }
       const nextEl = card.querySelector('.check-next');
+      const skipEl = card.querySelector('.check-skip');
       if (nextEl) nextEl.hidden = false;
+      checkReveal.hidden = true;
+      if (skipEl) skipEl.hidden = true;
     }
     return;
   }
@@ -1322,7 +1383,11 @@ window.addEventListener('keydown', (e) => {
       aboutDialog.close();
       return;
     }
-    if (r.type === 'p') location.hash = '#/pathways';
+    if (r.type === 'p') {
+      const isLab = pathways.find((q) => q.id === r.id)?.category === 'labs';
+      location.hash = isLab ? '#/labs' : '#/pathways';
+    }
+    else if (r.type === 'labs') location.hash = '#/';
     else if (r.type === 'ask' && r.query) location.hash = '#/ask';
     else if (r.type === 'ask' && state.chat.turns.length > 0) {
       state.chat = { turns: [], loading: false, currentQuery: '' };
@@ -1499,6 +1564,7 @@ window.addEventListener('resize', () => {
     if (state.route.type === 'p') {
       const p = pathways.find((q) => q.id === state.route.id);
       if (p) {
+        runner.run(p.steps[state.route.step], { key: `${p.id}:${state.route.step}` });
         explainerEl.innerHTML = renderPathway(p, state.route.step, state.playing, { isMobile: nowMobile });
       }
     }
